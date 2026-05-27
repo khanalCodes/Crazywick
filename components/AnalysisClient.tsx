@@ -1,4 +1,5 @@
 'use client'
+
 import { useState } from 'react'
 import Image from 'next/image'
 
@@ -8,17 +9,18 @@ type Analysis = {
   symbol: string
   bias: string
   thesis: string
-  watchFor: string
+  watchFor: string | null
   imageUrl: string | null
   supportLevels: string[]
   resistanceLevels: string[]
+  keyLevels: string[]
   createdAt: string
 }
 
 const BIAS_CONFIG: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  BULLISH:          { label: '▲ Bullish',          color: '#1D9E75', bg: '#f0faf6', border: '#c3e9d8' },
-  BEARISH:          { label: '▼ Bearish',          color: '#E24B4A', bg: '#fef2f2', border: '#fecaca' },
-  NEUTRAL:          { label: '◆ Neutral',          color: '#92400E', bg: '#fffbf0', border: '#fde68a' },
+  BULLISH:          { label: '▲ Bullish',           color: '#1D9E75', bg: '#f0faf6', border: '#c3e9d8' },
+  BEARISH:          { label: '▼ Bearish',           color: '#E24B4A', bg: '#fef2f2', border: '#fecaca' },
+  NEUTRAL:          { label: '◆ Neutral',           color: '#92400E', bg: '#fffbf0', border: '#fde68a' },
   STRONGLY_BULLISH: { label: '▲▲ Strongly Bullish', color: '#0F6E56', bg: '#f0faf6', border: '#c3e9d8' },
   STRONGLY_BEARISH: { label: '▼▼ Strongly Bearish', color: '#991B1B', bg: '#fef2f2', border: '#fecaca' },
 }
@@ -26,14 +28,16 @@ const BIAS_CONFIG: Record<string, { label: string; color: string; bg: string; bo
 export default function AnalysisClient({ analyses }: { analyses: Analysis[] }) {
   const [selected, setSelected] = useState<Analysis | null>(analyses[0] ?? null)
 
-  if (!selected) {
+  if (analyses.length === 0 || !selected) {
     return (
       <div style={{
-        padding: '64px 24px', textAlign: 'center',
-        border: '1px solid rgba(0,0,0,0.08)', borderRadius: '14px',
+        padding: '64px 24px',
+        textAlign: 'center',
+        border: '1px solid rgba(0,0,0,0.08)',
+        borderRadius: '14px',
         background: '#f7f6f3',
       }}>
-        <p style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📊</p>
+        <p style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📈</p>
         <p style={{ fontFamily: 'var(--sans)', fontSize: '15px', fontWeight: 600, color: '#1a1a18', marginBottom: '6px' }}>
           No analyses yet
         </p>
@@ -45,9 +49,13 @@ export default function AnalysisClient({ analyses }: { analyses: Analysis[] }) {
   }
 
   const bias = BIAS_CONFIG[selected.bias] ?? BIAS_CONFIG.NEUTRAL
+  const support = selected.supportLevels ?? []
+  const resistance = selected.resistanceLevels ?? []
+  const keyLevels = selected.keyLevels ?? []
 
   return (
     <>
+      {/* Asset tabs */}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '2rem' }}>
         {analyses.map(a => (
           <button
@@ -71,61 +79,95 @@ export default function AnalysisClient({ analyses }: { analyses: Analysis[] }) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '1.5rem', alignItems: 'start' }}>
+        {/* Left: chart + levels */}
         <div>
           <div style={{
-            border: '1px solid rgba(0,0,0,0.08)', borderRadius: '14px',
-            overflow: 'hidden', background: '#f7f6f3', aspectRatio: '16/10',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative',
+            border: '1px solid rgba(0,0,0,0.08)',
+            borderRadius: '14px',
+            overflow: 'hidden',
+            background: '#f7f6f3',
+            aspectRatio: '16/10',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative',
           }}>
             {selected.imageUrl ? (
-              <Image src={selected.imageUrl} alt={`${selected.asset} analysis`} fill style={{ objectFit: 'cover' }} />
+              <Image
+                src={selected.imageUrl}
+                alt={`${selected.asset} analysis`}
+                fill
+                style={{ objectFit: 'cover' }}
+              />
             ) : (
               <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <p style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📊</p>
+                <p style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📈</p>
                 <p style={{ fontSize: '13px', fontWeight: 500, color: '#1a1a18' }}>{selected.asset} Chart</p>
                 <p style={{ fontSize: '12px', color: '#aaa9a0', lineHeight: 1.6 }}>No screenshot uploaded yet.</p>
               </div>
             )}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '1rem' }}>
-            <div style={{ background: '#f0faf6', border: '1px solid #c3e9d8', borderRadius: '10px', padding: '1rem' }}>
-              <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0F6E56', marginBottom: '0.5rem' }}>
-                Support
-              </p>
-              {selected.supportLevels.map((l: string) => (
-                <p key={l} style={{ fontSize: '14px', fontWeight: 600, color: '#1D9E75' }}>{l}</p>
-              ))}
+          {/* Support / Resistance / Key levels */}
+          {(support.length > 0 || resistance.length > 0 || keyLevels.length > 0) && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: '1rem' }}>
+              {support.length > 0 && (
+                <div style={{ background: '#f0faf6', border: '1px solid #c3e9d8', borderRadius: '10px', padding: '1rem' }}>
+                  <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#0F6E56', marginBottom: '0.5rem' }}>
+                    Support
+                  </p>
+                  {support.map((l) => (
+                    <p key={l} style={{ fontSize: '14px', fontWeight: 600, color: '#1D9E75', margin: '2px 0' }}>{l}</p>
+                  ))}
+                </div>
+              )}
+              {resistance.length > 0 && (
+                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '1rem' }}>
+                  <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#991B1B', marginBottom: '0.5rem' }}>
+                    Resistance
+                  </p>
+                  {resistance.map((l) => (
+                    <p key={l} style={{ fontSize: '14px', fontWeight: 600, color: '#E24B4A', margin: '2px 0' }}>{l}</p>
+                  ))}
+                </div>
+              )}
+              {keyLevels.length > 0 && (
+                <div style={{ background: '#fff8e6', border: '1px solid #fde68a', borderRadius: '10px', padding: '1rem' }}>
+                  <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E', marginBottom: '0.5rem' }}>
+                    Key Levels
+                  </p>
+                  {keyLevels.map((l) => (
+                    <p key={l} style={{ fontSize: '14px', fontWeight: 600, color: '#F5A623', margin: '2px 0' }}>{l}</p>
+                  ))}
+                </div>
+              )}
             </div>
-            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '1rem' }}>
-              <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#991B1B', marginBottom: '0.5rem' }}>
-                Resistance
-              </p>
-              {selected.resistanceLevels.map((l: string) => (
-                <p key={l} style={{ fontSize: '14px', fontWeight: 600, color: '#E24B4A' }}>{l}</p>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
 
+        {/* Right: bias + thesis + watchFor */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{
-            background: bias.bg, border: `1px solid ${bias.border}`,
-            borderRadius: '12px', padding: '1rem 1.25rem',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            background: bias.bg,
+            border: `1px solid ${bias.border}`,
+            borderRadius: '12px',
+            padding: '1rem 1.25rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}>
             <div>
               <p style={{ fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#aaa9a0', marginBottom: '4px' }}>
                 Current bias
               </p>
-              <p style={{ fontSize: '20px', fontWeight: 700, color: bias.color, fontFamily: 'var(--serif)' }}>
+              <p style={{ fontSize: '20px', fontWeight: 700, color: bias.color, fontFamily: 'var(--serif)', margin: 0 }}>
                 {bias.label}
               </p>
             </div>
             <div style={{ textAlign: 'right' }}>
               <p style={{ fontSize: '10px', color: '#aaa9a0', marginBottom: '2px' }}>Last updated</p>
               <p style={{ fontSize: '12px', color: '#6b6b63', fontWeight: 500 }}>
-                {new Date(selected.createdAt).toLocaleDateString()}
+                {new Date(selected.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
               </p>
             </div>
           </div>
@@ -134,7 +176,9 @@ export default function AnalysisClient({ analyses }: { analyses: Analysis[] }) {
             <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#aaa9a0', marginBottom: '0.75rem' }}>
               My thesis
             </p>
-            <p style={{ fontSize: '14px', color: '#333', lineHeight: 1.75 }}>{selected.thesis}</p>
+            <p style={{ fontSize: '14px', color: '#333', lineHeight: 1.75, margin: 0, whiteSpace: 'pre-wrap' }}>
+              {selected.thesis}
+            </p>
           </div>
 
           {selected.watchFor && (
@@ -142,7 +186,9 @@ export default function AnalysisClient({ analyses }: { analyses: Analysis[] }) {
               <p style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E', marginBottom: '0.75rem' }}>
                 ⚡ Watch for
               </p>
-              <p style={{ fontSize: '14px', color: '#78350F', lineHeight: 1.7 }}>{selected.watchFor}</p>
+              <p style={{ fontSize: '14px', color: '#78350F', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap' }}>
+                {selected.watchFor}
+              </p>
             </div>
           )}
 

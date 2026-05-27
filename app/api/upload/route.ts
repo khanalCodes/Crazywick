@@ -1,41 +1,42 @@
-import { auth } from "@/auth"
 import { NextRequest, NextResponse } from "next/server"
+import { auth } from "@/auth"
+import { writeFile, mkdir } from "fs/promises"
+import { join, extname } from "path"
+import { randomUUID } from "crypto"
+
+const MAX_SIZE = 5 * 1024 * 1024 // 5MB
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
 export async function POST(req: NextRequest) {
   const session = await auth()
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 })
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
 
   const formData = await req.formData()
   const file = formData.get("file") as File | null
-  if (!file) return NextResponse.json({ error: "No file provided" }, { status: 400 })
 
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"]
-  if (!allowedTypes.includes(file.type)) {
-    return NextResponse.json({ error: "Only JPEG, PNG, WebP and GIF allowed" }, { status: 400 })
+  if (!file) {
+    return NextResponse.json({ error: "No file provided" }, { status: 400 })
   }
 
-const cloudName = "dw11u17lq"
-const uploadPreset = "crazywick"
-
-  if (!cloudName || !uploadPreset) {
-    return NextResponse.json({ error: "Cloudinary not configured" }, { status: 500 })
+  if (file.size > MAX_SIZE) {
+    return NextResponse.json({ error: "File too large. Max 5MB." }, { status: 400 })
   }
 
-  const upload = new FormData()
-  upload.append("file", file)
-  upload.append("upload_preset", uploadPreset)
-  upload.append("folder", "crazywick")
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-    method: "POST",
-    body: upload,
-  })
-
-  if (!res.ok) {
-    const err = await res.json()
-    return NextResponse.json({ error: err.error?.message ?? "Upload failed" }, { status: 500 })
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    return NextResponse.json({ error: "Invalid file type. Use JPEG, PNG, or WebP." }, { status: 400 })
   }
 
-  const data = await res.json()
-  return NextResponse.json({ url: data.secure_url, publicId: data.public_id })
+  const ext = extname(file.name) || ".jpg"
+  const filename = `${randomUUID()}${ext}`
+  const uploadDir = join(process.cwd(), "public", "uploads")
+
+  await mkdir(uploadDir, { recursive: true })
+
+  const bytes = await file.arrayBuffer()
+  const buffer = Buffer.from(bytes)
+  await writeFile(join(uploadDir, filename), buffer)
+
+  return NextResponse.json({ url: `/uploads/${filename}` })
 }
