@@ -62,6 +62,10 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
+function fmtDate(d: string) {
+  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+}
+
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
@@ -223,7 +227,7 @@ export default async function HomePage() {
                     {a.title}
                   </h3>
                   <p style={{ fontSize: '11px', color: '#aaa9a0' }}>
-                    {a.readingTime} · {a.date}
+                    {a.readingTime} · {fmtDate(a.date)}
                   </p>
                 </div>
               </Link>
@@ -249,7 +253,7 @@ export default async function HomePage() {
                     }}>
                       {a.title}
                     </h3>
-                    <p style={{ fontSize: '12px', color: '#aaa9a0' }}>{a.date} · {a.readingTime}</p>
+                    <p style={{ fontSize: '12px', color: '#aaa9a0' }}>{fmtDate(a.date)} · {a.readingTime}</p>
                   </div>
                 </Link>
               ))}
@@ -268,23 +272,23 @@ export default async function HomePage() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {predictions.map(p => (
-  <Link key={p.id} href={`/predictions/${p.id}`} style={{ textDecoration: 'none' }}>
-    <div className="prediction-row">
-      <div style={{ flex: 1, minWidth: '200px' }}>
-        <p style={{ fontWeight: 500, fontSize: '14px', color: '#1a1a18', marginBottom: '2px' }}>{p.title}</p>
-        <p style={{ fontSize: '12px', color: '#6b6b63' }}>{p.asset} · {p.timeframe} · Target: {p.target}</p>
-      </div>
-      <DirectionBadge dir={p.direction} />
-      <StatusBadge status={p.status} />
-      <span style={{ fontSize: '11px', color: '#aaa9a0' }}>{p.publishedAt}</span>
-    </div>
-  </Link>
-))}
+                <Link key={p.id} href={`/predictions/${p.id}`} style={{ textDecoration: 'none' }}>
+                  <div className="prediction-row">
+                    <div style={{ flex: 1, minWidth: '200px' }}>
+                      <p style={{ fontWeight: 500, fontSize: '14px', color: '#1a1a18', marginBottom: '2px' }}>{p.title}</p>
+                      <p style={{ fontSize: '12px', color: '#6b6b63' }}>{p.asset} · {p.timeframe} · Target: {p.target}</p>
+                    </div>
+                    <DirectionBadge dir={p.direction} />
+                    <StatusBadge status={p.status} />
+                    <span style={{ fontSize: '11px', color: '#aaa9a0' }}>{fmtDate(p.publishedAt)}</span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </section>
         )}
 
-        {/* NEWSLETTER — only addition, fits the existing section style */}
+        {/* NEWSLETTER */}
         <section style={{ padding: '3rem 0 0' }}>
           <p style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#aaa9a0', marginBottom: '1.5rem' }}>
             Stay in the loop
