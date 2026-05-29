@@ -162,3 +162,29 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 700; line-height: 1.2; 
 .prediction-card {
   transition: box-shadow 0.15s;
 }
+
+@media (max-width: 768px) {
+  .hamburger {
+    display: flex !important;
+  }
+  .nav-links {
+    display: none !important;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2rem !important;
+    padding: 2.5rem 0 2rem !important;
+  }
+  .hero-heading {
+    font-size: 2.2rem !important;
+  }
+  .hero-buttons {
+    flex-wrap: wrap !important;
+  }
+  .page-wrapper {
+    padding: 0 1.25rem 3rem !important;
+  }
+  .articles-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
