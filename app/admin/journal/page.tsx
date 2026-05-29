@@ -43,7 +43,6 @@ export default async function AdminJournalPage() {
                 </div>
               }
               editHref={`/admin/journal/${e.id}/edit`}
-              viewHref={`/journal/${e.id}`}
               deleteEndpoint={`/api/admin/journal/${e.id}`}
             />
           ))}
