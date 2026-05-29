@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import PredictionVoteBar from "@/components/PredictionVoteBar"
-import ReactionBar from "@/components/ReactionBar"
+import ReactionBarConnected from "@/components/ReactionBarConnected"
 
 const STATUS_STYLES: Record<string, { bg: string; color: string; label: string }> = {
   OPEN:      { bg: "#fff8e6",  color: "#c07a00", label: "Open" },
@@ -127,7 +127,7 @@ export default async function PredictionDetailPage({ params }: { params: Promise
       />
 
       {/* Reactions */}
-      <ReactionBar predictionId={p.id} />
+      <ReactionBarConnected predictionId={p.id} />
 
     </main>
   )

@@ -1,7 +1,7 @@
 import { getAllPredictions } from "@/lib/articles"
 import Link from "next/link"
 import PredictionVoteBar from "@/components/PredictionVoteBar"
-import ReactionBar from "@/components/ReactionBar"
+import ReactionBarConnected from "@/components/ReactionBarConnected"
 
 export const metadata = {
   title: "Predictions — CrazyWick",
@@ -145,8 +145,7 @@ export default async function PredictionsPage() {
                   />
 
                   {/* Reactions */}
-                  <ReactionBar predictionId={p.id} />
-
+<ReactionBarConnected predictionId={p.id} />
                 </div>
               </Link>
             )

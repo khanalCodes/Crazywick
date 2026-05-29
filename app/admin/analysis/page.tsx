@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
-import { deleteAnalysis } from "./actions"
 import DeleteAnalysisButton from "@/components/DeleteAnalysisButton"
 
 const BIAS_COLORS: Record<string, { bg: string; color: string }> = {
@@ -38,8 +37,7 @@ export default async function AdminAnalysisPage() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {analyses.map((a: AnalysisRow) => {
-            const biasStyle    = BIAS_COLORS[a.bias] ?? BIAS_COLORS.NEUTRAL
-            const deleteWithId = deleteAnalysis.bind(null, a.id)
+            const biasStyle = BIAS_COLORS[a.bias] ?? BIAS_COLORS.NEUTRAL
             return (
               <div key={a.id} style={{
                 backgroundColor: "#f7f6f3", border: "1px solid rgba(0,0,0,0.08)",
@@ -81,7 +79,7 @@ export default async function AdminAnalysisPage() {
                   }}>
                     Edit
                   </Link>
-                  <DeleteAnalysisButton action={deleteWithId} />
+                  <DeleteAnalysisButton analysisId={a.id} />
                 </div>
               </div>
             )

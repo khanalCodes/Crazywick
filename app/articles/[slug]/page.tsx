@@ -2,10 +2,11 @@ import { getArticleBySlug, getAllArticles } from "@/lib/articles"
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import Script from "next/script"
-import ReactionBar from "@/components/ReactionBar"
+import ReactionBarConnected from "@/components/ReactionBarConnected"
 import BookmarkButton from "@/components/BookmarkButton"
 import CommentSection from "@/components/CommentSection"
+import { buildArticleMeta } from "@/lib/meta"
+import ArticleJsonLd from "@/components/ArticleJsonLd"
 
 export async function generateStaticParams() {
   const articles = await getAllArticles()
@@ -15,24 +16,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const article = await getArticleBySlug(slug)
-  if (!article) return { title: "Not Found — CrazyWick" }
-  return {
-    title: `${article.title} — CrazyWick`,
+  if (!article) return {}
+
+  return buildArticleMeta({
+    title: article.title,
     description: article.excerpt,
-    openGraph: {
-      title: article.title,
-      description: article.excerpt,
-      type: "article",
-      publishedTime: article.date,
-      authors: [article.author],
-      url: `https://crazywick.com/articles/${slug}`,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: article.title,
-      description: article.excerpt,
-    },
-  }
+    body: article.content,
+    slug: article.slug,
+    publishedAt: article.date,
+    category: article.category,
+  })
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -49,33 +42,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     await prisma.article.update({ where: { slug }, data: { viewCount: { increment: 1 } } })
   }
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.excerpt,
-    datePublished: article.date,
-    author: {
-      "@type": "Person",
-      name: article.author,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "CrazyWick",
-      url: "https://crazywick.com",
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `https://crazywick.com/articles/${slug}`,
-    },
-  }
-
   return (
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "48px 24px" }}>
-      <Script
-        id="article-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <ArticleJsonLd
+        title={article.title}
+        description={article.excerpt}
+        slug={article.slug}
+        publishedAt={article.date}
+        category={article.category}
       />
 
       {/* Breadcrumb */}
@@ -131,7 +105,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <p style={{ fontFamily: "DM Sans, sans-serif", fontSize: 14, color: "var(--text-muted)", marginBottom: 12 }}>
               What did you think?
             </p>
-            <ReactionBar articleId={dbArticle.id} />
+<ReactionBarConnected articleId={dbArticle.id} />
           </div>
           <CommentSection articleId={dbArticle.id} />
         </>

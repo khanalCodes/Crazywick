@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import ReactionBar from "@/components/ReactionBar"
+import ReactionBarConnected from "@/components/ReactionBarConnected"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -126,7 +126,7 @@ export default async function AnalysisDetailPage({ params }: { params: Promise<{
         <p style={{ fontFamily: "DM Sans, sans-serif", fontSize: 14, color: "var(--text-muted)", marginBottom: 12 }}>
           What do you think of this analysis?
         </p>
-        <ReactionBar analysisId={a.id} />
+        <ReactionBarConnected analysisId={a.id} />
       </div>
     </main>
   )

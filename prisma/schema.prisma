@@ -114,10 +114,8 @@ enum NotificationType {
 }
 
 enum ReactionType {
-  INSIGHTFUL
-  BULLISH
-  BEARISH
-  DISAGREE
+  BULB
+  THINKING
   LOVE
 }
 
