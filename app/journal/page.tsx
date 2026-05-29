@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma"
+﻿import { prisma } from "@/lib/prisma"
 import JournalClient from "@/components/JournalClient"
 
 export const metadata = {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+﻿import type { Metadata } from "next"
 import Link from "next/link"
 
 export const metadata: Metadata = {
@@ -223,3 +223,4 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     </section>
   )
 }
+
