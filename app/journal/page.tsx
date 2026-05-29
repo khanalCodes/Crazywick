@@ -1,5 +1,10 @@
-import { prisma } from '@/lib/prisma'
-import JournalClient from '@/components/JournalClient'
+import { prisma } from "@/lib/prisma"
+import JournalClient from "@/components/JournalClient"
+
+export const metadata = {
+  title: "Journal — CrazyWick",
+  description: "Raw record of trades, decisions, mistakes, and lessons.",
+}
 
 export const dynamic = 'force-dynamic'
 
