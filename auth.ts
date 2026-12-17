@@ -1,55 +1,15 @@
 import NextAuth from "next-auth"
 import Google from "next-auth/providers/google"
-import { PrismaAdapter } from "@auth/prisma-adapter"
-import { prisma } from "@/lib/prisma"
 
-const ADMIN_EMAILS = [
-  "khanalmanish984@gmail.com",
-  "sakarkhatiwada2060@gmail.com",
-]
+// The only account that can ever sign in or use /admin
+const ADMIN = "khanalmanish984@gmail.com"
+const isOwner = (email?: string | null) => email?.toLowerCase() === ADMIN
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
-
-  providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      allowDangerousEmailAccountLinking: true, // 👈 here
-      authorization: {
-        url: "https://accounts.google.com/o/oauth2/v2/auth",
-        params: { hd: "*" },
-      },
-    }),
-  ],
-
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60,
-  },
-
+  session: { strategy: "jwt", maxAge: 60 * 60 * 8 }, // you are signed out after 8 hours
+  providers: [Google({ clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET })],
   callbacks: {
-    async signIn({ user }) {
-      const email = user.email ?? ""
-      return ADMIN_EMAILS.includes(email)
-    },
-
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = user.id
-        token.role = "ADMIN"
-      }
-      return token
-    },
-
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string
-        session.user.role = token.role as string
-      }
-      return session
-    },
+    signIn: ({ user, profile }) => isOwner(user.email) && profile?.email_verified !== false,
   },
-
-  pages: { signIn: "/login", error: "/login" },
 })
+export const isAdmin = async () => isOwner((await auth())?.user?.email)
