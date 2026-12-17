@@ -1,12 +1,3 @@
-node_modules/
-.next/
-.env
-.env.local
-.DS_Store
-*.log
-out/
-
-/lib/generated/prisma
-
-.env
-.env.local
+node_modules
+.next
+.env*

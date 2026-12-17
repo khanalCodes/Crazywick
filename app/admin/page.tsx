@@ -1,43 +1,38 @@
-export default function AdminPage() {
-  return (
-    <div>
-      <h1 style={{ fontFamily: "Playfair Display, serif", fontSize: "28px", color: "#1a1a18", marginBottom: "8px" }}>
-        Dashboard
-      </h1>
-      <p style={{ color: "#6b6b63", fontSize: "14px", marginBottom: "40px" }}>
-        What do you want to publish today?
-      </p>
+import { auth, isAdmin, signIn, signOut } from "@/auth"
+import { db, LABEL } from "@/lib/db"
+import Editor from "@/components/Editor"
+export const dynamic = "force-dynamic"
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "16px" }}>
-        {[
-          { title: "New Article", desc: "Write and publish an article", href: "/admin/articles/new", color: "#1D9E75" },
-          { title: "New Prediction", desc: "Log a market or geopolitical call", href: "/admin/predictions/new", color: "#1D9E75" },
-          { title: "New Journal Entry", desc: "Record a trade", href: "/admin/journal/new", color: "#1D9E75" },
-          { title: "Seed Categories", desc: "Add all 9 categories to DB", href: "/admin/categories", color: "#F5A623" },
-        ].map(card => (
-          <a key={card.href} href={card.href} style={{ textDecoration: "none" }}>
-            <div style={{
-              backgroundColor: "#f7f6f3",
-              border: "1px solid rgba(0,0,0,0.08)",
-              borderRadius: "12px",
-              padding: "24px",
-              cursor: "pointer",
-              transition: "border-color 0.2s",
-            }}>
-              <div style={{
-                width: "8px", height: "8px", borderRadius: "50%",
-                backgroundColor: card.color, marginBottom: "16px",
-              }} />
-              <div style={{ fontWeight: 600, color: "#1a1a18", fontSize: "15px", marginBottom: "6px" }}>
-                {card.title}
-              </div>
-              <div style={{ color: "#6b6b63", fontSize: "13px" }}>
-                {card.desc}
-              </div>
-            </div>
-          </a>
-        ))}
+export default async function Admin({ searchParams }: { searchParams: Promise<{ id?: string; saved?: string }> }) {
+  if (!(await isAdmin()))
+    return (
+      <main className="admin">
+        <h2>CrazyWick Admin</h2>
+        <p>Only the site owner can sign in.</p>
+        <form action={async () => { "use server"; await signIn("google", { redirectTo: "/admin" }, { prompt: "login" }) }}>
+          <button className="signin">Sign in with Google</button>
+        </form>
+      </main>
+    )
+  const email = (await auth())?.user?.email
+  const { id, saved } = await searchParams
+  const post = id ? await db.post.findUnique({ where: { id } }) : null
+  const all = await db.post.findMany({ orderBy: { updatedAt: "desc" }, select: { id: true, title: true, category: true, published: true } })
+  return (
+    <>
+      <div className="admin-bar">
+        <b>CrazyWick Admin</b>
+        <a href="/admin">New post</a>
+        <a href="/">View site</a>
+        <span className="who">{email}</span>
+        <form action={async () => { "use server"; await signOut({ redirectTo: "/admin" }) }}><button className="logout">Logout</button></form>
       </div>
-    </div>
+      <main className="admin">
+        {saved && <p role="status">Saved</p>}
+        <Editor key={post?.id ?? "new"} post={post} saved={!!saved} />
+        <h2>Your posts</h2>
+        {all.map((p: any) => <p key={p.id}><a href={`/admin?id=${p.id}`}>{p.title ?? "Untitled note"}</a> <small>{LABEL[p.category]}{p.published ? "" : " · draft"}</small></p>)}
+      </main>
+    </>
   )
 }

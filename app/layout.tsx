@@ -1,76 +1,21 @@
-import type { Metadata } from 'next'
-import Footer from '@/components/Footer'
-import Script from 'next/script'
-import TickerTapeWrapper from "@/components/TickerTapeWrapper"
-import '../styles/globals.css'
-import Navbar from '@/components/Navbar'
-import SessionWrapper from '@/components/SessionWrapper'
-
-
-export const metadata: Metadata = {
-  metadataBase: new URL('https://crazywick.com'),
-  title: 'CrazyWick — Financial Intelligence',
-  description: 'Deep-dive articles, market predictions, and geopolitical analysis from Kathmandu.',
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
-  },
-  keywords: [
-    'CrazyWick', 'Nepal finance', 'NEPSE analysis',
-    'stock market predictions', 'crypto insights',
-    'global markets', 'geopolitics', 'macro analysis',
-  ],
-  openGraph: {
-    title: 'CrazyWick — Financial Intelligence Platform',
-    description: 'Markets, geopolitics, and macro trends before the crowd catches on.',
-    url: 'https://crazywick.com',
-    siteName: 'CrazyWick',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'CrazyWick — Financial Intelligence Platform',
-    description: 'Market intelligence, predictions, and geopolitical insights from Kathmandu.',
-  },
-}
-
-const GA_ID = 'G-JN6TBQ8Y6W'
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+import "./globals.css"
+export const metadata = { title: "CrazyWick", description: "Learnings, market writing and predictions, kept on the record." }
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ background: '#ffffff', color: '#1a1a18' }}>
-
-        {/* Google Analytics */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="afterInteractive"
-        />
-        <Script id="ga4" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            window.gtag = gtag;
-            gtag('js', new Date());
-            gtag('config', '${GA_ID}', {
-              page_path: window.location.pathname,
-              send_page_view: true,
-            });
-          `}
-        </Script>
-
-        <SessionWrapper>
-          <div aria-hidden="true">
-  <TickerTapeWrapper />
+    <html lang="en"><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" /></head>
+      <body>
+        <nav><a href="/" className="logo">CrazyWick</a><div className="links"><a href="/articles">Articles</a></div></nav>
+        {children}
+        <footer className="footer2">
+          <div className="footer-top">
+            <div className="footer-brand"><div className="f-logo">CrazyWick</div><p>Independent market analysis and documented predictions — every call stays on the record.</p></div>
+            <div className="footer-col"><span className="eyebrow">Explore</span><a href="/articles">Articles</a><a href="/articles?c=PREDICTION">Predictions</a><a href="/#notes">Notes</a></div>
+            <div className="footer-col"><span className="eyebrow">Company</span><a href="/#about">About</a><a href="/editorial-policy">Editorial Policy</a><a href="mailto:hello@crazywick.com">Contact</a></div>
+            <div className="footer-col"><span className="eyebrow">Legal</span><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a></div>
           </div>
-
-          <Navbar />
-          <main>{children}</main>
-
-          <Footer />
-        </SessionWrapper>
-
-      </body>
-    </html>
+          <div className="footer-disclaimer"><strong>Educational content only, not financial advice.</strong> Nothing on CrazyWick is a recommendation to buy, sell, or hold. Invest at your own risk. <a href="/disclaimer">Full disclaimer →</a></div>
+          <div className="footer-bottom"><span>© 2026 CrazyWick. All rights reserved.</span><span>hello@crazywick.com</span></div>
+        </footer>
+      </body></html>
   )
 }
