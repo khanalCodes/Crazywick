@@ -9,6 +9,7 @@ export async function savePost(form: FormData) {
   const published = s("intent") === "publish"
   const old = id ? await db.post.findUnique({ where: { id } }) : null
   const data = {
+    invalidation: category === "NOTE" ? null : s("placement") === "articles" ? "articles" : "latest",
     title: title || null, excerpt: s("excerpt").slice(0, 220) || null, category, content: s("content"), published,
     private: s("who") === "me",
     horizon: category === "PREDICTION" ? s("horizon") : null,

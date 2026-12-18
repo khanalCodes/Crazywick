@@ -1,5 +1,11 @@
 import "./globals.css"
-export const metadata = { title: "CrazyWick", description: "Learnings, market writing and predictions, kept on the record." }
+export const metadata = {
+  metadataBase: new URL("https://crazywick.com"),
+  title: { default: "CrazyWick", template: "%s · CrazyWick" },
+  description: "Learnings, market writing and predictions, kept on the record.",
+  openGraph: { siteName: "CrazyWick", type: "website" },
+  twitter: { card: "summary" },
+}
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en"><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" /></head>

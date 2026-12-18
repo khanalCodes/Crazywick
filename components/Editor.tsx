@@ -15,7 +15,11 @@ const MARK = ["#fff1a8", "#cdeccb", "#cfe3fa", "#fbd3df", "#ffdcb3", "#e4d6f5", 
 export default function Editor({ post, saved }: { post: any; saved: boolean }) {
   const key = `draft-${post?.id ?? "new"}`
   const [html, setHtml] = useState<string>(post?.content ?? "")
+  const ruleFor = (c: string) => (c === "LEARNING" || c === "PREDICTION" ? "articles" : "latest")
   const [category, setCategory] = useState<string>(post?.category ?? "ARTICLE")
+  // The home-page choice is kept in the unused "invalidation" column
+  const [place, setPlace] = useState<string>(post?.invalidation ?? ruleFor(post?.category ?? "ARTICLE"))
+  const [touched, setTouched] = useState<boolean>(!!post?.invalidation)
   const [open, setOpen] = useState("")
   const ed = useEditor({
     immediatelyRender: false,
@@ -108,11 +112,14 @@ export default function Editor({ post, saved }: { post: any; saved: boolean }) {
       <input name="excerpt" className="dek" maxLength={220} placeholder="Summary line, shown under the title (optional)" defaultValue={post?.excerpt ?? ""} />
       <EditorContent editor={ed} className="paper prose" />
       <div className="bar">
-        <select name="category" aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
+        <select name="category" aria-label="Category" value={category} onChange={(e) => { setCategory(e.target.value); if (!touched) setPlace(ruleFor(e.target.value)) }}>
           <option value="ARTICLE">Stocks & News</option><option value="LEARNING">Learnings</option>
           <option value="ECONOMY">Economy & Finance</option><option value="PREDICTION">Prediction</option><option value="NOTE">Note</option>
         </select>
         {category === "PREDICTION" && <select name="horizon" aria-label="Horizon" defaultValue={post?.horizon ?? "DAILY"}><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option></select>}
+        {category !== "NOTE" && <select name="placement" aria-label="Show on home page under" value={place} onChange={(e) => { setPlace(e.target.value); setTouched(true) }}>
+          <option value="latest">Home: Latest writing</option><option value="articles">Home: Articles</option>
+        </select>}
         <select name="who" aria-label="Who can see this" defaultValue={post?.private ? "me" : "all"}><option value="all">Everyone</option><option value="me">Only me</option></select>
         <button name="intent" value="draft">{post?.published ? "Unpublish" : "Save draft"}</button>
         <button name="intent" value="publish" className="dark">Publish</button>

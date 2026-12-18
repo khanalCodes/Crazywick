@@ -4,7 +4,7 @@ export const tag = (p: any) => `${p.horizon ? `${p.horizon.toLowerCase()} ` : ""
 
 export function Feature({ p }: { p: any }) {
   return (
-    <a href={`/articles/${p.slug}`} className="art-feature">
+    <a href={`/articles/${p.slug}`} className="art-feature dark">
       <div className="art-feature-body">
         <span className="eyebrow">{tag(p)}{p.private ? " · only you" : ""}</span>
         <h3>{p.title ?? "Note"}</h3>
